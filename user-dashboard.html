@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Zeal Rentals</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Leaflet Map Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <style>
+        /* ========== USER DASHBOARD STYLES ========== */
+        .user-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+            background-color: #f3f4f6;
+        }
+
+        .user-navbar {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .user-navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-navbar h1 {
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .user-nav-right {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .user-dashboard-content {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .welcome-section h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.8rem;
+        }
+
+        .welcome-section p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card h3 {
+            margin: 0 0 1rem 0;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-light);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-item .label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-item .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .profile-info {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: var(--text-dark);
+        }
+
+        .bookings-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .bookings-section h2 {
+            margin-top: 0;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .booking-card {
+            background: var(--bg-light);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary-color);
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .booking-details {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .booking-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .booking-info {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .booking-status {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .status-pending {
+            background-color: #fef08a;
+            color: #854d0e;
+        }
+
+        .status-confirmed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-completed {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-cancelled {
+            background-color: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        .booking-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .booking-actions button {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Map Styles */
+        #mapContainer {
+            height: 400px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .map-card h3 {
+            margin: 0 0 1rem 0;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .map-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .location-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .booking-card {
+                grid-template-columns: 1fr;
+            }
+
+            .user-nav-right {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .welcome-section h2 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="user-navbar">
+        <div class="container">
+            <h1>🚗 Zeal Rentals</h1>
+            <div class="user-nav-right">
+                <span id="user-greeting">Hello, Guest</span>
+                <div style="width: 1px; height: 20px; background: var(--border-color);"></div>
+                <a href="index.html" style="color: var(--text-light); text-decoration: none;">← Website</a>
+                <button class="btn btn-secondary" onclick="logoutUser()" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Content -->
+    <div class="user-dashboard-content">
+        <!-- Welcome Section -->
+        <div class="welcome-section" id="welcomeSection">
+            <h2>Welcome back! 👋</h2>
+            <p>Manage your car rentals and bookings here</p>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="dashboard-grid">
+            <!-- Quick Stats -->
+            <div class="dashboard-card">
+                <h3>📊 Your Stats</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="label">Total Bookings</div>
+                        <div class="value" id="totalBookingsCount">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Total Spent</div>
+                        <div class="value" id="totalSpent">$0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Active Rentals</div>
+                        <div class="value" id="activeRentals">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="label">Loyalty Points</div>
+                        <div class="value" id="loyaltyPoints">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div class="dashboard-card">
+                <h3>👤 Profile Information</h3>
+                <div class="profile-info">
+                    <div class="info-row">
+                        <span class="info-label">Name</span>
+                        <span class="info-value" id="profileName">Not set</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email</span>
+                        <span class="info-value" id="profileEmail">Not set</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Phone</span>
+                        <span class="info-value" id="profilePhone">Not set</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Member Since</span>
+                        <span class="info-value" id="memberSince">Today</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openEditProfileModal()" style="width: 100%; margin-top: 1rem;">Edit Profile</button>
+            </div>
+        </div>
+
+        <!-- Location & Map Section -->
+        <div class="map-card">
+            <h3>📍 Your Location</h3>
+            <div id="mapContainer"></div>
+            <div class="map-info">
+                <div>
+                    <p style="margin: 0 0 0.5rem 0; color: var(--text-light); font-size: 0.9rem;">Current Location</p>
+                    <span class="location-badge" id="locationBadge">🌍 Getting location...</span>
+                </div>
+                <div>
+                    <p style="margin: 0 0 0.5rem 0; color: var(--text-light); font-size: 0.9rem;">Accuracy</p>
+                    <span class="location-badge" id="accuracyBadge">⏳ Calculating...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Section -->
+        <div class="bookings-section">
+            <h2>📅 Your Bookings</h2>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('all')">All</button>
+                <button class="tab-btn" onclick="switchTab('active')">Active</button>
+                <button class="tab-btn" onclick="switchTab('completed')">Completed</button>
+                <button class="tab-btn" onclick="switchTab('cancelled')">Cancelled</button>
+            </div>
+
+            <!-- All Bookings Tab -->
+            <div id="all-tab" class="tab-content active">
+                <div id="allBookingsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No bookings yet. <a href="cars.html">Start booking a car</a></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Bookings Tab -->
+            <div id="active-tab" class="tab-content">
+                <div id="activeBookingsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🚗</div>
+                        <p>No active rentals</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Bookings Tab -->
+            <div id="completed-tab" class="tab-content">
+                <div id="completedBookingsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✓</div>
+                        <p>No completed bookings yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cancelled Bookings Tab -->
+            <div id="cancelled-tab" class="tab-content">
+                <div id="cancelledBookingsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✗</div>
+                        <p>No cancelled bookings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="bookings-section">
+            <h2>❓ Need Help?</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="padding: 1rem; background: var(--bg-light); border-radius: 6px;">
+                    <strong>Modify Booking</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.9rem;">Click "Edit" on any booking to change dates or details</p>
+                </div>
+                <div style="padding: 1rem; background: var(--bg-light); border-radius: 6px;">
+                    <strong>Cancel Reservation</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.9rem;">Use the "Cancel" button. Full refund for cancellations 24h before pickup</p>
+                </div>
+                <div style="padding: 1rem; background: var(--bg-light); border-radius: 6px;">
+                    <strong>Contact Support</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.9rem;">Email: support@zealrentals.com | Phone: +1-555-1234</p>
+                </div>
+                <div style="padding: 1rem; background: var(--bg-light); border-radius: 6px;">
+                    <strong>View Invoice</strong>
+                    <p style="margin: 0.5rem 0 0 0; color: var(--text-light); font-size: 0.9rem;">Download PDF receipt of your bookings in your profile</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-btn" onclick="closeEditProfileModal()">&times;</button>
+            </div>
+            <form id="profileForm" class="modal-body">
+                <div class="form-group">
+                    <label for="editName">Full Name *</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email *</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">Phone Number *</label>
+                    <input type="tel" id="editPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="editAddress">Address</label>
+                    <input type="text" id="editAddress" placeholder="Street address">
+                </div>
+                <div class="form-group">
+                    <label for="editCity">City</label>
+                    <input type="text" id="editCity" placeholder="City">
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Details Modal -->
+    <div id="bookingDetailsModal" class="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>Booking Details</h2>
+                <button class="close-btn" onclick="closeBookingDetailsModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="bookingDetailsContent">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBookingDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // ========== USER DASHBOARD FUNCTIONS ==========
+
+        let userBookings = [];
+        const currentUser = {
+            name: localStorage.getItem('userName') || 'Guest User',
+            email: localStorage.getItem('userEmail') || 'user@example.com',
+            phone: localStorage.getItem('userPhone') || '+1-555-0000'
+        };
+
+        // Initialize user dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserProfile();
+            loadUserBookings();
+            setInterval(loadUserBookings, 60000); // Refresh every minute
+        });
+
+        // Load user profile
+        function loadUserProfile() {
+            document.getElementById('user-greeting').textContent = `Hello, ${currentUser.name}!`;
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            document.getElementById('profilePhone').textContent = currentUser.phone;
+            document.getElementById('memberSince').textContent = new Date().toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            // Populate edit form
+            document.getElementById('editName').value = currentUser.name;
+            document.getElementById('editEmail').value = currentUser.email;
+            document.getElementById('editPhone').value = currentUser.phone;
+        }
+
+        // Load user bookings from sessionStorage or sample data
+        async function loadUserBookings() {
+            try {
+                // Get bookings from sessionStorage
+                const storedBookings = JSON.parse(sessionStorage.getItem('userBookings') || '[]');
+                
+                // Or fetch from Supabase
+                const url = `https://your-project.supabase.co/rest/v1/bookings?email=eq.${currentUser.email}`;
+                const response = await fetch(url, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    userBookings = await response.json();
+                } else {
+                    userBookings = storedBookings;
+                }
+
+                updateDashboard();
+                displayBookings('all');
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+                // Use stored bookings as fallback
+                userBookings = JSON.parse(sessionStorage.getItem('userBookings') || '[]');
+                updateDashboard();
+                displayBookings('all');
+            }
+        }
+
+        // Update dashboard stats
+        function updateDashboard() {
+            const totalBookings = userBookings.length;
+            const totalSpent = userBookings.reduce((sum, b) => sum + (b.total_price || 0), 0);
+            const activeRentals = userBookings.filter(b => b.booking_status === 'confirmed').length;
+            const loyaltyPoints = Math.floor(totalSpent / 10); // $10 = 1 point
+
+            document.getElementById('totalBookingsCount').textContent = totalBookings;
+            document.getElementById('totalSpent').textContent = '$' + totalSpent.toFixed(2);
+            document.getElementById('activeRentals').textContent = activeRentals;
+            document.getElementById('loyaltyPoints').textContent = loyaltyPoints;
+        }
+
+        // Display bookings based on filter
+        function displayBookings(filter) {
+            let filtered = userBookings;
+
+            if (filter === 'active') {
+                filtered = userBookings.filter(b => b.booking_status === 'confirmed' || b.booking_status === 'pending');
+            } else if (filter === 'completed') {
+                filtered = userBookings.filter(b => b.booking_status === 'completed');
+            } else if (filter === 'cancelled') {
+                filtered = userBookings.filter(b => b.booking_status === 'cancelled');
+            }
+
+            const containers = {
+                'all': 'allBookingsContainer',
+                'active': 'activeBookingsContainer',
+                'completed': 'completedBookingsContainer',
+                'cancelled': 'cancelledBookingsContainer'
+            };
+
+            const container = document.getElementById(containers[filter]);
+            
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${filter === 'active' ? '🚗' : filter === 'completed' ? '✓' : filter === 'cancelled' ? '✗' : '📋'}</div>
+                        <p>No ${filter === 'all' ? '' : filter} bookings. <a href="cars.html">Browse cars</a></p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(booking => `
+                <div class="booking-card">
+                    <div class="booking-details">
+                        <div class="booking-title">${booking.car_name}</div>
+                        <div class="booking-info">📍 ${booking.pickup_location}</div>
+                        <div class="booking-info">📅 ${booking.pickup_date} to ${booking.return_date}</div>
+                        <div class="booking-info">💰 $${booking.total_price}</div>
+                        <span class="booking-status status-${booking.booking_status}">
+                            ${booking.booking_status.charAt(0).toUpperCase() + booking.booking_status.slice(1)}
+                        </span>
+                    </div>
+                    <div class="booking-actions">
+                        <button class="btn btn-primary btn-small" onclick="viewBookingDetails(${booking.id})">View Details</button>
+                        ${booking.booking_status === 'pending' || booking.booking_status === 'confirmed' ? `
+                            <button class="btn btn-secondary btn-small" onclick="editBooking(${booking.id})">Edit</button>
+                            <button class="btn btn-secondary btn-small" style="background: #ef4444;" onclick="cancelBooking(${booking.id})">Cancel</button>
+                        ` : ''}
+                        <button class="btn btn-secondary btn-small" onclick="downloadInvoice(${booking.id})">Invoice</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Switch between tabs
+        function switchTab(tabName) {
+            // Remove active from all tabs
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+            // Add active to clicked tab
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+
+            // Display bookings
+            displayBookings(tabName);
+        }
+
+        // Profile Functions
+        function openEditProfileModal() {
+            document.getElementById('profileModal').classList.add('active');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('profileModal').classList.remove('active');
+        }
+
+        function saveProfile() {
+            currentUser.name = document.getElementById('editName').value;
+            currentUser.email = document.getElementById('editEmail').value;
+            currentUser.phone = document.getElementById('editPhone').value;
+
+            // Save to localStorage
+            localStorage.setItem('userName', currentUser.name);
+            localStorage.setItem('userEmail', currentUser.email);
+            localStorage.setItem('userPhone', currentUser.phone);
+
+            loadUserProfile();
+            closeEditProfileModal();
+            alert('Profile updated successfully!');
+        }
+
+        // Booking Functions
+        function viewBookingDetails(bookingId) {
+            const booking = userBookings.find(b => b.id === bookingId);
+            if (booking) {
+                document.getElementById('bookingDetailsContent').innerHTML = `
+                    <div style="display: grid; gap: 1rem;">
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Booking ID</label>
+                            <p style="margin: 0.5rem 0 0 0;">#${booking.id}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Vehicle</label>
+                            <p style="margin: 0.5rem 0 0 0;">${booking.car_name}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Rental Period</label>
+                            <p style="margin: 0.5rem 0 0 0;">${booking.pickup_date} to ${booking.return_date}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Pickup Location</label>
+                            <p style="margin: 0.5rem 0 0 0;">${booking.pickup_location}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Total Amount</label>
+                            <p style="margin: 0.5rem 0 0 0; font-size: 1.3rem; color: var(--primary-color); font-weight: 700;">$${booking.total_price}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Status</label>
+                            <p style="margin: 0.5rem 0 0 0;"><span class="booking-status status-${booking.booking_status}">${booking.booking_status}</span></p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; color: var(--text-light);">Booked On</label>
+                            <p style="margin: 0.5rem 0 0 0;">${new Date(booking.created_at).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('bookingDetailsModal').classList.add('active');
+            }
+        }
+
+        function closeBookingDetailsModal() {
+            document.getElementById('bookingDetailsModal').classList.remove('active');
+        }
+
+        function editBooking(bookingId) {
+            alert('Edit booking functionality - redirect to edit page with booking ID: ' + bookingId);
+        }
+
+        function cancelBooking(bookingId) {
+            if (confirm('Are you sure you want to cancel this booking? You will receive a refund if cancelled 24 hours before pickup.')) {
+                const booking = userBookings.find(b => b.id === bookingId);
+                if (booking) {
+                    booking.booking_status = 'cancelled';
+                    sessionStorage.setItem('userBookings', JSON.stringify(userBookings));
+                    loadUserBookings();
+                    alert('Booking cancelled successfully! Refund will be processed within 5-7 business days.');
+                }
+            }
+        }
+
+        function downloadInvoice(bookingId) {
+            const booking = userBookings.find(b => b.id === bookingId);
+            if (booking) {
+                const invoiceContent = `
+ZEAL RENTALS - INVOICE
+====================
+Booking ID: #${booking.id}
+Date: ${new Date().toLocaleDateString()}
+
+Customer Information:
+Name: ${currentUser.name}
+Email: ${currentUser.email}
+Phone: ${currentUser.phone}
+
+Rental Details:
+Vehicle: ${booking.car_name}
+Pickup Date: ${booking.pickup_date}
+Return Date: ${booking.return_date}
+Pickup Location: ${booking.pickup_location}
+
+Amount Details:
+Total Price: $${booking.total_price}
+
+Status: ${booking.booking_status}
+
+Thank you for choosing Zeal Rentals!
+                `;
+                
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(invoiceContent));
+                element.setAttribute('download', `invoice-${booking.id}.txt`);
+                element.style.display = 'none';
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+                alert('Invoice downloaded!');
+            }
+        }
+
+        // Logout function
+        function logoutUser() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userPhone');
+                sessionStorage.removeItem('userBookings');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ========== MAP INITIALIZATION ==========
+        let map;
+        let userMarker;
+        let watchId;
+
+        function initializeMap() {
+            // Create map centered on world
+            map = L.map('mapContainer').setView([20, 0], 2);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Get user's current location
+            if (navigator.geolocation) {
+                // Initial location
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        // Center map on user location
+                        map.setView([lat, lng], 15);
+
+                        // Add user marker
+                        if (userMarker) {
+                            map.removeLayer(userMarker);
+                        }
+                        userMarker = L.marker([lat, lng], {
+                            icon: L.icon({
+                                iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                                iconSize: [25, 41],
+                                iconAnchor: [12, 41],
+                                popupAnchor: [1, -34],
+                                shadowSize: [41, 41]
+                            })
+                        }).addTo(map).bindPopup(`<strong>📍 You are here</strong><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`);
+
+                        // Update location badge
+                        document.getElementById('locationBadge').innerHTML = `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        document.getElementById('accuracyBadge').innerHTML = `✓ ${accuracy.toFixed(0)}m`;
+
+                        // Add circle for accuracy
+                        L.circle([lat, lng], {
+                            color: '#2563eb',
+                            fillColor: '#3b82f6',
+                            fillOpacity: 0.1,
+                            radius: accuracy,
+                            weight: 2
+                        }).addTo(map);
+                    },
+                    function(error) {
+                        console.log('Geolocation error:', error);
+                        document.getElementById('locationBadge').innerHTML = '❌ Location denied';
+                        document.getElementById('accuracyBadge').innerHTML = '⚠️ Allow location access';
+                    }
+                );
+
+                // Watch position for real-time updates
+                watchId = navigator.geolocation.watchPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const accuracy = position.coords.accuracy;
+
+                        // Update marker
+                        if (userMarker) {
+                            userMarker.setLatLng([lat, lng])
+                                .setPopupContent(`<strong>📍 You are here</strong><br>Lat: ${lat.toFixed(4)}<br>Lng: ${lng.toFixed(4)}`);
+                        }
+
+                        // Update badges
+                        document.getElementById('locationBadge').innerHTML = `📍 ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                        document.getElementById('accuracyBadge').innerHTML = `✓ ${accuracy.toFixed(0)}m`;
+                    },
+                    function(error) {
+                        console.log('Watch position error:', error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 5000,
+                        timeout: 10000
+                    }
+                );
+            } else {
+                document.getElementById('locationBadge').innerHTML = '⚠️ Geolocation not supported';
+                document.getElementById('accuracyBadge').innerHTML = '❌ Not available';
+            }
+        }
+
+        // Initialize map on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMap();
+        });
+
+        // Clean up watch position on page unload
+        window.addEventListener('beforeunload', function() {
+            if (watchId !== undefined) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+        });
+    </script>
+</body>
+</html>

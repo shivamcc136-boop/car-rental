@@ -1,0 +1,62 @@
+# ============================================
+# ZEAL RENTALS - GITIGNORE
+# ============================================
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.classpath
+
+# OS
+Thumbs.db
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build files
+dist/
+build/
+.next/
+.nuxt/
+.cache/
+
+# Testing
+coverage/
+.nyc_output/
+
+# Misc
+.env.example is OK to commit
+README.md is OK to commit
+SUPABASE_SETUP.sql is OK to commit
+BACKEND_SETUP.md is OK to commit
+
+# Keep configuration examples but not actual configs
+!.env.example
+!package.json

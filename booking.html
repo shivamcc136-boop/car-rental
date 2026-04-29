@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Car - Zeal Rentals</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-logo">
+                <h1>Zeal Rentals</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="cars.html">Cars</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Booking Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Complete Your Booking</h1>
+            <p>Fill in your details to confirm the reservation</p>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section class="booking-section">
+        <div class="container">
+            <div class="booking-container">
+                <!-- Car Details Panel -->
+                <div class="car-details-panel">
+                    <h2>Selected Vehicle</h2>
+                    <div class="selected-car" id="selectedCarInfo">
+                        <div class="loading">Loading car details...</div>
+                    </div>
+                </div>
+
+                <!-- Booking Form Panel -->
+                <div class="booking-form-panel">
+                    <h2>Booking Details</h2>
+                    <form id="bookingForm" class="booking-form">
+                        <!-- Name Field -->
+                        <div class="form-group">
+                            <label for="name">Full Name *</label>
+                            <input 
+                                type="text" 
+                                id="name" 
+                                placeholder="Enter your full name"
+                                required
+                            >
+                        </div>
+
+                        <!-- Email Field -->
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                placeholder="your.email@example.com"
+                                required
+                            >
+                        </div>
+
+                        <!-- Phone Field -->
+                        <div class="form-group">
+                            <label for="phone">Phone Number *</label>
+                            <input 
+                                type="tel" 
+                                id="phone" 
+                                placeholder="+1 (555) 123-4567"
+                                required
+                            >
+                        </div>
+
+                        <!-- Pickup Date Field -->
+                        <div class="form-group">
+                            <label for="pickup-date">Pickup Date *</label>
+                            <input 
+                                type="date" 
+                                id="pickup-date"
+                                required
+                            >
+                        </div>
+
+                        <!-- Return Date Field -->
+                        <div class="form-group">
+                            <label for="return-date">Return Date *</label>
+                            <input 
+                                type="date" 
+                                id="return-date"
+                                required
+                            >
+                        </div>
+
+                        <!-- Pickup Location Field -->
+                        <div class="form-group">
+                            <label for="pickup-location">Pickup Location *</label>
+                            <input 
+                                type="text" 
+                                id="pickup-location" 
+                                placeholder="Enter pickup location"
+                                required
+                            >
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="form-group checkbox">
+                            <input 
+                                type="checkbox" 
+                                id="terms" 
+                                required
+                            >
+                            <label for="terms">I agree to the terms and conditions</label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <span id="submitText">Complete Booking</span>
+                            <span id="loadingSpinner" style="display: none;">Processing...</span>
+                        </button>
+                    </form>
+
+                    <!-- Rental Summary -->
+                    <div class="rental-summary">
+                        <h3>Rental Summary</h3>
+                        <div class="summary-item">
+                            <span>Daily Rate:</span>
+                            <span id="dailyRate">$0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Number of Days:</span>
+                            <span id="numDays">0</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Total Cost:</span>
+                            <span id="totalCost">$0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✓ Booking Confirmed!</h2>
+            </div>
+            <div class="modal-body">
+                <p>Your car rental has been successfully booked.</p>
+                <p>A confirmation email has been sent to <strong id="confirmEmail"></strong></p>
+                <p>Your Booking ID: <strong id="bookingId"></strong></p>
+                <p>We look forward to serving you!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="window.location.href='index.html'">Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Zeal Rentals. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let selectedCar = null;
+
+        // Load car details when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSelectedCar();
+            setMinDate();
+            setupDateListeners();
+        });
+
+        // Load selected car from URL parameter
+        async function loadSelectedCar() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const carId = urlParams.get('carId');
+
+            if (!carId) {
+                document.getElementById('selectedCarInfo').innerHTML = '<p class="error">No car selected</p>';
+                return;
+            }
+
+            try {
+                const cars = await fetchCarsFromSupabase();
+                selectedCar = cars.find(car => car.id == carId);
+
+                if (!selectedCar) {
+                    document.getElementById('selectedCarInfo').innerHTML = '<p class="error">Car not found</p>';
+                    return;
+                }
+
+                displaySelectedCar();
+                document.getElementById('dailyRate').textContent = `$${selectedCar.price_per_day}`;
+            } catch (error) {
+                console.error('Error loading car:', error);
+                document.getElementById('selectedCarInfo').innerHTML = '<p class="error">Failed to load car details</p>';
+            }
+        }
+
+        // Display selected car information
+        function displaySelectedCar() {
+            const carInfo = document.getElementById('selectedCarInfo');
+            carInfo.innerHTML = `
+                <div class="car-display">
+                    <img src="${selectedCar.image_url || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(selectedCar.name)}" alt="${selectedCar.name}" class="selected-car-image">
+                    <div class="car-display-info">
+                        <h3>${selectedCar.name}</h3>
+                        <p><strong>Brand:</strong> ${selectedCar.brand}</p>
+                        <p><strong>Transmission:</strong> ${selectedCar.transmission || 'Automatic'}</p>
+                        <p><strong>Fuel Type:</strong> ${selectedCar.fuel_type || 'Petrol'}</p>
+                        <p class="car-price"><strong>Price:</strong> $${selectedCar.price_per_day}/day</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Set minimum date to today
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pickup-date').setAttribute('min', today);
+            document.getElementById('return-date').setAttribute('min', today);
+            
+            // Set default dates if available from session storage
+            const pickupDate = sessionStorage.getItem('pickupDate');
+            const returnDate = sessionStorage.getItem('returnDate');
+            const pickupLocation = sessionStorage.getItem('pickupLocation');
+            
+            if (pickupDate) document.getElementById('pickup-date').value = pickupDate;
+            if (returnDate) document.getElementById('return-date').value = returnDate;
+            if (pickupLocation) document.getElementById('pickup-location').value = pickupLocation;
+        }
+
+        // Setup date change listeners for cost calculation
+        function setupDateListeners() {
+            document.getElementById('pickup-date').addEventListener('change', calculateCost);
+            document.getElementById('return-date').addEventListener('change', calculateCost);
+        }
+
+        // Calculate rental cost based on dates
+        function calculateCost() {
+            const pickupDate = new Date(document.getElementById('pickup-date').value);
+            const returnDate = new Date(document.getElementById('return-date').value);
+
+            if (pickupDate && returnDate && returnDate > pickupDate) {
+                const diffTime = Math.abs(returnDate - pickupDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                const totalCost = diffDays * selectedCar.price_per_day;
+
+                document.getElementById('numDays').textContent = diffDays;
+                document.getElementById('totalCost').textContent = `$${totalCost}`;
+            }
+        }
+
+        // Handle booking form submission
+        document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!selectedCar) {
+                alert('Please select a car first');
+                return;
+            }
+
+            // Get form data
+            const formData = {
+                car_id: selectedCar.id,
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                pickup_date: document.getElementById('pickup-date').value,
+                return_date: document.getElementById('return-date').value,
+                pickup_location: document.getElementById('pickup-location').value,
+                car_name: selectedCar.name,
+                total_price: parseFloat(document.getElementById('totalCost').textContent.replace('$', '')),
+                booking_status: 'pending',
+                created_at: new Date().toISOString()
+            };
+
+            // Disable submit button and show loading state
+            const submitButton = document.querySelector('.btn-large');
+            submitButton.disabled = true;
+            document.getElementById('submitText').style.display = 'none';
+            document.getElementById('loadingSpinner').style.display = 'inline';
+
+            try {
+                // Save booking to Supabase
+                const success = await createBooking(formData);
+
+                if (success) {
+                    // Show success modal
+                    showSuccessModal(formData);
+                    // Clear form
+                    this.reset();
+                } else {
+                    alert('Failed to complete booking. Please try again.');
+                    submitButton.disabled = false;
+                    document.getElementById('submitText').style.display = 'inline';
+                    document.getElementById('loadingSpinner').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error creating booking:', error);
+                alert('An error occurred. Please try again later.');
+                submitButton.disabled = false;
+                document.getElementById('submitText').style.display = 'inline';
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        });
+
+        // Show success modal
+        function showSuccessModal(bookingData) {
+            const bookingId = 'BOOKING' + Date.now();
+            document.getElementById('confirmEmail').textContent = bookingData.email;
+            document.getElementById('bookingId').textContent = bookingId;
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        // Close modal on background click
+        document.getElementById('successModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

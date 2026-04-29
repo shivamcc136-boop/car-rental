@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Cars - Zeal Rentals</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-logo">
+                <h1>Zeal Rentals</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="cars.html" class="active">Cars</a></li>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Cars Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Available Cars</h1>
+            <p>Choose from our wide selection of vehicles</p>
+        </div>
+    </section>
+
+    <!-- Filter and Cars Section -->
+    <section class="cars-listing">
+        <div class="container">
+            <div class="filters-container">
+                <h3>Filters</h3>
+                
+                <!-- Brand Filter -->
+                <div class="filter-group">
+                    <label for="brand-filter">Filter by Brand</label>
+                    <select id="brand-filter">
+                        <option value="">All Brands</option>
+                    </select>
+                </div>
+
+                <!-- Price Filter -->
+                <div class="filter-group">
+                    <label for="price-filter">Max Price per Day</label>
+                    <input 
+                        type="range" 
+                        id="price-filter" 
+                        min="0" 
+                        max="500" 
+                        value="500"
+                    >
+                    <p class="price-display">Up to $<span id="price-value">500</span>/day</p>
+                </div>
+
+                <!-- Clear Filters Button -->
+                <button class="btn btn-secondary" id="clearFilters">Clear Filters</button>
+            </div>
+
+            <!-- Cars Grid -->
+            <div class="cars-content">
+                <div class="cars-grid" id="carsList">
+                    <!-- Cars will be loaded here by JavaScript -->
+                    <div class="loading">Loading cars...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Zeal Rentals. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        let allCars = [];
+
+        // Load cars when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllCars();
+            setupFilterListeners();
+        });
+
+        // Load all cars from Supabase
+        async function loadAllCars() {
+            try {
+                allCars = await fetchCarsFromSupabase();
+                displayCars(allCars);
+                populateBrandFilter();
+            } catch (error) {
+                console.error('Error loading cars:', error);
+                document.getElementById('carsList').innerHTML = '<p class="error">Failed to load cars. Please try again later.</p>';
+            }
+        }
+
+        // Display cars in grid
+        function displayCars(cars) {
+            const carsList = document.getElementById('carsList');
+            
+            if (cars.length === 0) {
+                carsList.innerHTML = '<p class="no-cars">No cars found matching your filters</p>';
+                return;
+            }
+            
+            carsList.innerHTML = cars.map(car => `
+                <div class="car-card">
+                    <div class="car-image">
+                        <img src="${car.image_url || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(car.name)}" alt="${car.name}">
+                    </div>
+                    <div class="car-info">
+                        <h3>${car.name}</h3>
+                        <p class="brand">Brand: ${car.brand}</p>
+                        <p class="description">${car.description || 'Premium vehicle for rent'}</p>
+                        <div class="car-details">
+                            <span class="detail">🚗 ${car.transmission || 'Automatic'}</span>
+                            <span class="detail">⛽ ${car.fuel_type || 'Petrol'}</span>
+                        </div>
+                        <p class="price">$${car.price_per_day}/day</p>
+                        <button class="btn btn-primary" onclick="bookCar(${car.id})">Book Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Populate brand filter dropdown
+        function populateBrandFilter() {
+            const brandFilter = document.getElementById('brand-filter');
+            const brands = [...new Set(allCars.map(car => car.brand))];
+            
+            brands.forEach(brand => {
+                const option = document.createElement('option');
+                option.value = brand;
+                option.textContent = brand;
+                brandFilter.appendChild(option);
+            });
+        }
+
+        // Setup filter listeners
+        function setupFilterListeners() {
+            // Brand filter
+            document.getElementById('brand-filter').addEventListener('change', applyFilters);
+            
+            // Price filter
+            const priceFilter = document.getElementById('price-filter');
+            priceFilter.addEventListener('input', function() {
+                document.getElementById('price-value').textContent = this.value;
+                applyFilters();
+            });
+            
+            // Clear filters button
+            document.getElementById('clearFilters').addEventListener('click', function() {
+                document.getElementById('brand-filter').value = '';
+                document.getElementById('price-filter').value = 500;
+                document.getElementById('price-value').textContent = '500';
+                displayCars(allCars);
+            });
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const selectedBrand = document.getElementById('brand-filter').value;
+            const maxPrice = parseInt(document.getElementById('price-filter').value);
+            
+            let filtered = allCars;
+            
+            if (selectedBrand) {
+                filtered = filtered.filter(car => car.brand === selectedBrand);
+            }
+            
+            filtered = filtered.filter(car => car.price_per_day <= maxPrice);
+            
+            displayCars(filtered);
+        }
+
+        // Redirect to booking page
+        function bookCar(carId) {
+            window.location.href = `booking.html?carId=${carId}`;
+        }
+    </script>
+</body>
+</html>

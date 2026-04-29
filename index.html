@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeal Rentals - Premium Car Rental Service</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-logo">
+                <h1>City Car Rentals</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="cars.html">Cars</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <!-- <li><a href="admin.html">Admin</a></li>
+                <li><a href="booking.html">Booking</a></li>
+                <li><a href="user-dashboard.html">Confirmation</a></li> -->
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">Find Your Perfect Car</h1>
+            <p class="hero-subtitle">Affordable and Reliable Car Rental Service</p>
+            
+            <!-- Search Form -->
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="pickup-location">Pickup Location</label>
+                    <input 
+                        type="text" 
+                        id="pickup-location" 
+                        placeholder="Enter city or location"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="pickup-date">Pickup Date</label>
+                    <input 
+                        type="date" 
+                        id="pickup-date"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="return-date">Return Date</label>
+                    <input 
+                        type="date" 
+                        id="return-date"
+                        required
+                    >
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Search Cars</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Featured Cars Section -->
+    <section class="featured-section">
+        <div class="container">
+            <h2>Featured Vehicles</h2>
+            <p class="section-subtitle">Browse our selection of premium vehicles</p>
+            
+            <div class="cars-grid" id="featuredCars">
+                <!-- Cars will be loaded here by JavaScript -->
+                <div class="loading">Loading cars...</div>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="container">
+            <h2>Why choose City Car Rentals?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>🚗 Wide Selection</h3>
+                    <p>Choose from a variety of vehicles to suit your needs</p>
+                </div>
+                <div class="feature-card">
+                    <h3>💰 Affordable Prices</h3>
+                    <p>Competitive rates with no hidden charges</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚡ Quick Booking</h3>
+                    <p>Fast and easy online booking process</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🛡️ Safe & Secure</h3>
+                    <p>Your data is protected with industry-standard encryption</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <h3>📍 Address</h3>
+                    <p>Pickup Address: Railway Station, Gorakhpur  
+Drop Address: Airport, Lucknow  </p>
+                </div>
+                <div class="contact-item">
+                    <h3>📞 Phone</h3>
+                    <p>+918528918355</p>
+                </div>
+                <div class="contact-item">
+                    <h3>✉️ Email</h3>
+                    <p>info@citycarrentals.com</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 city car Rentals. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Load featured cars on homepage
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeaturedCars();
+            setMinDate();
+        });
+
+        // Handle search form submission
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const pickupLocation = document.getElementById('pickup-location').value;
+            const pickupDate = document.getElementById('pickup-date').value;
+            const returnDate = document.getElementById('return-date').value;
+            
+            // Store search parameters and redirect to cars page
+            sessionStorage.setItem('pickupLocation', pickupLocation);
+            sessionStorage.setItem('pickupDate', pickupDate);
+            sessionStorage.setItem('returnDate', returnDate);
+            
+            window.location.href = 'cars.html';
+        });
+
+        // Load featured cars (first 3 cars)
+        async function loadFeaturedCars() {
+            try {
+                const cars = await fetchCarsFromSupabase();
+                const featuredContainer = document.getElementById('featuredCars');
+                
+                if (cars.length === 0) {
+                    featuredContainer.innerHTML = '<p class="no-cars">No cars available</p>';
+                    return;
+                }
+                
+                // Display only first 3 cars as featured
+                const featured = cars.slice(0, 3);
+                featuredContainer.innerHTML = featured.map(car => `
+                    <div class="car-card">
+                        <div class="car-image">
+                            <img src="${car.image_url || 'https://via.placeholder.com/300x200?text=' + encodeURIComponent(car.name)}" alt="${car.name}">
+                        </div>
+                        <div class="car-info">
+                            <h3>${car.name}</h3>
+                            <p class="brand">${car.brand}</p>
+                            <p class="price">$${car.price_per_day}/day</p>
+                            <button class="btn btn-primary" onclick="bookCar(${car.id})">Book Now</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading featured cars:', error);
+                document.getElementById('featuredCars').innerHTML = '<p class="error">Failed to load cars</p>';
+            }
+        }
+
+        // Redirect to booking page
+        function bookCar(carId) {
+            window.location.href = `booking.html?carId=${carId}`;
+        }
+
+        // Set minimum date to today
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pickup-date').setAttribute('min', today);
+            document.getElementById('return-date').setAttribute('min', today);
+        }
+    </script>
+</body>
+</html>
