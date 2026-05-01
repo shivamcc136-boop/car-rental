@@ -4,329 +4,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - City car Rentals</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-professional.css">
     <style>
-        /* ========== ADMIN DASHBOARD STYLES ========== */
+        /* Small overrides to integrate professional stylesheet with existing markup */
         .admin-container {
             display: grid;
-            grid-template-columns: 250px 1fr;
+            grid-template-columns: 260px 1fr;
             min-height: 100vh;
-            background-color: #f3f4f6;
+            background: var(--bg-lighter);
         }
 
         .admin-sidebar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 2rem 0;
             position: fixed;
-            width: 250px;
+            width: 260px;
             height: 100vh;
             overflow-y: auto;
-            z-index: 1000;
-        }
-
-        .admin-sidebar h2 {
-            padding: 0 1.5rem;
-            margin-bottom: 2rem;
-            font-size: 1.3rem;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-        }
-
-        .sidebar-menu li {
-            margin: 0;
-        }
-
-        .sidebar-menu a {
-            display: block;
-            padding: 1rem 1.5rem;
-            color: rgba(255, 255, 255, 0.9);
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-        }
-
-        .sidebar-menu a:hover,
-        .sidebar-menu a.active {
-            background: rgba(255, 255, 255, 0.1);
-            border-left-color: #f59e0b;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, rgba(30,58,138,0.95), rgba(55,65,81,0.95));
             color: white;
+            box-shadow: var(--shadow-lg);
         }
 
-        .admin-main {
-            margin-left: 250px;
-            padding: 2rem;
-        }
+        .admin-main { margin-left: 260px; padding: 2rem; }
 
-        .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            background: white;
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+        .admin-header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
 
-        .admin-header h1 {
-            margin: 0;
-            color: var(--text-dark);
-        }
+        /* Make existing stat and content blocks use premium card styles */
+        .stat-card { border-left: none; }
+        .admin-content { box-shadow: none; border: none; }
 
-        .admin-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
+        .sidebar-profile { display:flex; gap:0.75rem; align-items:center; padding: 0.5rem 1rem; margin-bottom:1rem; }
+        .sidebar-avatar { width:48px; height:48px; border-radius:10px; background: linear-gradient(90deg,#f59e0b,#d97706); display:flex; align-items:center; justify-content:center; color:white; font-weight:800; }
 
-        .stat-card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid var(--primary-color);
-        }
-
-        .stat-card h3 {
-            margin: 0 0 1rem 0;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .stat-change {
-            font-size: 0.85rem;
-            color: var(--text-light);
-            margin-top: 0.5rem;
-        }
-
-        .admin-content {
-            background: white;
-            border-radius: 8px;
-            padding: 2rem;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            color: var(--text-dark);
-            border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 0.5rem;
-        }
-
-        .table-container {
-            overflow-x: auto;
-        }
-
-        .admin-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 2rem;
-        }
-
-        .admin-table thead {
-            background-color: var(--bg-light);
-        }
-
-        .admin-table th {
-            padding: 1rem;
-            text-align: left;
-            font-weight: 600;
-            color: var(--text-dark);
-            border-bottom: 2px solid var(--border-color);
-        }
-
-        .admin-table td {
-            padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--text-dark);
-        }
-
-        .admin-table tbody tr:hover {
-            background-color: var(--bg-light);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-align: center;
-            min-width: 80px;
-        }
-
-        .status-pending {
-            background-color: #fef08a;
-            color: #854d0e;
-        }
-
-        .status-confirmed {
-            background-color: #d1fae5;
-            color: #065f46;
-        }
-
-        .status-completed {
-            background-color: #dbeafe;
-            color: #1e40af;
-        }
-
-        .status-cancelled {
-            background-color: #fee2e2;
-            color: #7f1d1d;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .btn-small {
-            padding: 0.4rem 0.8rem;
-            font-size: 0.8rem;
-            border-radius: 4px;
-        }
-
-        .btn-edit {
-            background-color: #3b82f6;
-            color: white;
-        }
-
-        .btn-delete {
-            background-color: #ef4444;
-            color: white;
-        }
-
-        .btn-approve {
-            background-color: #10b981;
-            color: white;
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 2000;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-dialog {
-            background: white;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 500px;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-
-        .modal-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-body {
-            padding: 1.5rem;
-        }
-
-        .modal-footer {
-            padding: 1.5rem;
-            border-top: 1px solid var(--border-color);
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--text-light);
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .search-box {
-            margin-bottom: 1.5rem;
-            display: flex;
-            gap: 1rem;
-        }
-
-        .search-box input {
-            flex: 1;
-            padding: 0.75rem;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-        }
-
-        @media (max-width: 768px) {
-            .admin-container {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-            }
-
-            .admin-main {
-                margin-left: 0;
-                padding: 1rem;
-            }
-
-            .admin-stats {
-                grid-template-columns: 1fr;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-table {
-                font-size: 0.85rem;
-            }
-
-            .admin-table th,
-            .admin-table td {
-                padding: 0.5rem;
-            }
-        }
+        @media (max-width: 768px) { .admin-container { grid-template-columns: 1fr; } .admin-sidebar { position: relative; width:100%; height:auto; } .admin-main { margin-left:0; } }
     </style>
 </head>
 <body>
+    <header class="navbar">
+        <div class="container">
+            <div class="nav-logo">
+                <div class="nav-logo-icon">🚗</div>
+                <h1>Zeal Rentals Admin</h1>
+            </div>
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <nav class="nav-menu">
+                    <a href="#" class="active">Dashboard</a>
+                    <a href="#">Analytics</a>
+                    <a href="#">Settings</a>
+                </nav>
+                <div style="display:flex; gap:0.5rem; align-items:center;">
+                    <button id="syncBtn" class="btn btn-secondary">Sync</button>
+                    <button id="inviteBtn" class="btn btn-primary">Invite</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
     <div class="admin-container">
         <!-- Sidebar Navigation -->
         <aside class="admin-sidebar">
             <h2>🚗 Zeal Admin</h2>
+            <div class="sidebar-profile">
+                <div class="sidebar-avatar">ZA</div>
+                <div>
+                    <strong>Admin Name</strong>
+                    <div style="font-size:0.9rem; color: rgba(255,255,255,0.85);">Super Admin</div>
+                </div>
+            </div>
             <ul class="sidebar-menu">
                 <li><a href="#" class="menu-item active" data-section="dashboard">📊 Dashboard</a></li>
                 <li><a href="#" class="menu-item" data-section="cars">🚙 Manage Cars</a></li>
@@ -354,29 +98,29 @@
             <!-- Dashboard Section -->
             <section id="dashboard-section" class="section-content">
                 <div class="admin-stats">
-                    <div class="stat-card">
+                    <div class="stat-card card">
                         <h3>Total Cars</h3>
                         <div class="stat-value" id="total-cars">0</div>
                         <div class="stat-change">↑ Active vehicles</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card card">
                         <h3>Total Bookings</h3>
                         <div class="stat-value" id="total-bookings">0</div>
                         <div class="stat-change">All time</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card card">
                         <h3>Pending Bookings</h3>
                         <div class="stat-value" id="pending-bookings">0</div>
                         <div class="stat-change">Awaiting confirmation</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card card">
                         <h3>Total Revenue</h3>
                         <div class="stat-value" id="total-revenue">$0</div>
                         <div class="stat-change">From confirmed bookings</div>
                     </div>
                 </div>
 
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">Recent Bookings</h2>
                     <div class="table-container">
                         <table class="admin-table">
@@ -403,7 +147,7 @@
 
             <!-- Cars Management Section -->
             <section id="cars-section" class="section-content" style="display: none;">
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">Manage Vehicles</h2>
                     <button class="btn btn-primary" onclick="openAddCarModal()" style="margin-bottom: 1.5rem;">➕ Add New Car</button>
                     
@@ -436,17 +180,19 @@
 
             <!-- Bookings Management Section -->
             <section id="bookings-section" class="section-content" style="display: none;">
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">All Bookings</h2>
                     
-                    <div style="margin-bottom: 1.5rem;">
-                        <select id="status-filter" style="padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                    <div style="display:flex; gap:1rem; align-items:center; margin-bottom: 1.5rem;">
+                        <input id="bookings-search" type="text" placeholder="Search by customer, car, or ID..." style="flex:1; padding:0.6rem; border:1px solid var(--border-color); border-radius:6px;">
+                        <select id="status-filter" style="padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px; min-width:160px;">
                             <option value="">All Status</option>
                             <option value="pending">Pending</option>
                             <option value="confirmed">Confirmed</option>
                             <option value="completed">Completed</option>
                             <option value="cancelled">Cancelled</option>
                         </select>
+                        <button id="exportCsvBtn" class="btn btn-accent btn-small">Export CSV</button>
                     </div>
 
                     <div class="table-container">
@@ -475,7 +221,7 @@
 
             <!-- Users Section -->
             <section id="users-section" class="section-content" style="display: none;">
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">Registered Users</h2>
                     
                     <div class="table-container">
@@ -503,7 +249,7 @@
 
             <!-- Reviews Section -->
             <section id="reviews-section" class="section-content" style="display: none;">
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">Customer Reviews</h2>
                     
                     <div id="reviews-container" style="display: grid; gap: 1.5rem;">
@@ -514,7 +260,7 @@
 
             <!-- Analytics Section -->
             <section id="analytics-section" class="section-content" style="display: none;">
-                <div class="admin-content">
+                <div class="admin-content card">
                     <h2 class="section-title">Analytics</h2>
                     
                     <div class="admin-stats">
@@ -537,8 +283,8 @@
                     </div>
 
                     <div style="background: var(--bg-light); padding: 2rem; border-radius: 8px; margin-top: 1.5rem;">
-                        <h3 style="margin-top: 0;">📊 Chart Placeholder</h3>
-                        <p style="color: var(--text-light);">Add charts here using Chart.js or similar library</p>
+                        <h3 style="margin-top: 0;">📊 Insights</h3>
+                        <canvas id="analyticsChart" height="160"></canvas>
                     </div>
                 </div>
             </section>
@@ -622,6 +368,7 @@
             loadAdminData();
             setupMenuListeners();
             updateCurrentTime();
+            setupAdminControls();
             setInterval(updateCurrentTime, 60000);
         });
 
@@ -703,6 +450,8 @@
             document.getElementById('total-revenue').textContent = '$' + confirmedTotal.toFixed(2);
 
             displayRecentBookings();
+            // Update analytics chart with live bookings
+            renderAnalyticsChart();
         }
 
         // Display recent bookings
@@ -747,10 +496,19 @@
             `).join('');
         }
 
-        // Display all bookings
-        function displayAllBookings() {
+        // Render bookings table from an array
+        function renderBookingsTable(bookings) {
             const tbody = document.getElementById('all-bookings-table');
-            tbody.innerHTML = allBookings.map(booking => `
+            if (!bookings || bookings.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" style="text-align: center; padding: 2rem;">No bookings found</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = bookings.map(booking => `
                 <tr>
                     <td>#${booking.id}</td>
                     <td>${booking.name}</td>
@@ -767,6 +525,78 @@
                     </td>
                 </tr>
             `).join('');
+        }
+
+        // Display all bookings (full list)
+        function displayAllBookings() {
+            renderBookingsTable(allBookings);
+        }
+
+        // Filter and render bookings based on search and status
+        function filterAndRenderBookings() {
+            const term = (document.getElementById('bookings-search').value || '').toLowerCase().trim();
+            const status = document.getElementById('status-filter').value;
+
+            let filtered = allBookings.slice().reverse(); // show newest first
+
+            if (status) {
+                filtered = filtered.filter(b => b.booking_status === status);
+            }
+
+            if (term) {
+                filtered = filtered.filter(b => {
+                    return (`#${b.id}`.toLowerCase().includes(term) ||
+                            (b.name || '').toLowerCase().includes(term) ||
+                            (b.email || '').toLowerCase().includes(term) ||
+                            (b.car_name || '').toLowerCase().includes(term));
+                });
+            }
+
+            renderBookingsTable(filtered);
+        }
+
+        // Export currently displayed bookings to CSV
+        function exportBookingsCsv() {
+            // Use the filtered set
+            const term = (document.getElementById('bookings-search').value || '').toLowerCase().trim();
+            const status = document.getElementById('status-filter').value;
+            let filtered = allBookings.slice().reverse();
+            if (status) filtered = filtered.filter(b => b.booking_status === status);
+            if (term) filtered = filtered.filter(b => (`#${b.id}`.toLowerCase().includes(term) || (b.name||'').toLowerCase().includes(term) || (b.email||'').toLowerCase().includes(term) || (b.car_name||'').toLowerCase().includes(term)));
+
+            if (filtered.length === 0) { alert('No bookings to export'); return; }
+
+            const headers = ['id','name','email','car_name','pickup_date','return_date','booking_status','total_price'];
+            const csv = [headers.join(',')].concat(filtered.map(b => headers.map(h => `"${String(b[h]||'').replace(/"/g,'""')}"`).join(','))).join('\n');
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `bookings-export-${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Setup admin control listeners
+        function setupAdminControls() {
+            const search = document.getElementById('bookings-search');
+            const status = document.getElementById('status-filter');
+            const exportBtn = document.getElementById('exportCsvBtn');
+            const syncBtn = document.getElementById('syncBtn');
+
+            if (search) search.addEventListener('input', debounce(filterAndRenderBookings, 250));
+            if (status) status.addEventListener('change', filterAndRenderBookings);
+            if (exportBtn) exportBtn.addEventListener('click', exportBookingsCsv);
+            if (syncBtn) syncBtn.addEventListener('click', () => { loadAdminData(); alert('Sync started'); });
+        }
+
+        // Simple debounce helper
+        function debounce(fn, wait) {
+            let t;
+            return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), wait); };
         }
 
         // Display all users
@@ -947,5 +777,71 @@
         // Refresh data every 30 seconds
         setInterval(loadAdminData, 30000);
     </script>
+        <!-- Chart.js for analytics -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            // Analytics chart: uses `allBookings` to compute weekly counts
+            let _analyticsChartInstance = null;
+            function renderAnalyticsChart() {
+                const canvas = document.getElementById('analyticsChart');
+                if (!canvas) return;
+
+                // Build labels for last 6 weeks
+                const now = new Date();
+                const weeks = [];
+                for (let i = 5; i >= 0; i--) {
+                    const start = new Date(now);
+                    start.setDate(now.getDate() - i * 7);
+                    const label = start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                    weeks.push(label);
+                }
+
+                // Count bookings per week (simple approximation using created_at if present)
+                const counts = weeks.map((_, idx) => 0);
+                if (allBookings && allBookings.length) {
+                    const weekStarts = [];
+                    for (let i = 5; i >= 0; i--) {
+                        const d = new Date(); d.setHours(0,0,0,0); d.setDate(now.getDate() - i * 7);
+                        weekStarts.push(d);
+                    }
+
+                    allBookings.forEach(b => {
+                        const t = b.created_at ? new Date(b.created_at) : null;
+                        if (!t) return;
+                        for (let i = 0; i < weekStarts.length; i++) {
+                            const start = weekStarts[i];
+                            const end = new Date(start); end.setDate(start.getDate() + 7);
+                            if (t >= start && t < end) { counts[i]++; break; }
+                        }
+                    });
+                }
+
+                const data = {
+                    labels: weeks,
+                    datasets: [{
+                        label: 'Bookings',
+                        data: counts.length ? counts : [0,0,0,0,0,0],
+                        backgroundColor: 'rgba(30,64,175,0.08)',
+                        borderColor: 'rgba(30,64,175,0.9)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                    }]
+                };
+
+                const ctx = canvas.getContext('2d');
+                if (_analyticsChartInstance) {
+                    _analyticsChartInstance.data = data;
+                    _analyticsChartInstance.update();
+                } else {
+                    _analyticsChartInstance = new Chart(ctx, {
+                        type: 'line', data: data, options: { responsive: true, plugins: { legend: { display: false } } }
+                    });
+                }
+            }
+
+            // Render chart once DOM is ready
+            document.addEventListener('DOMContentLoaded', renderAnalyticsChart);
+        </script>
 </body>
 </html>
